@@ -20,14 +20,14 @@ template<class T, class F> struct linear_rmq {
     a(a), cmp(cmp), asc(sz(a)), head(asc) {
     vi st{-1};
     rep(i, 0, sz(a)) {
-      int prev = i;
+      int p = i;
       while (sz(st) > 1 && !cmp(a[st.back()], a[i])) {
         auto j = end(st)[-2] + 1u, k = bit_floor(i ^ j);
-        head[prev = i & -k] = j - 1;
+        head[p &= -k] = j - 1;
         asc[j] |= k, asc[st.back()] |= k;
         st.pop_back();
       }
-      st.push_back(head[prev] = i);
+      st.push_back(head[p] = i);
     }
     rep(i, 1, sz(a)) asc[i] |= asc[i - 1] & -asc[i];
   }
