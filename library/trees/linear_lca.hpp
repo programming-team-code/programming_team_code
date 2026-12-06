@@ -6,36 +6,32 @@
 //! @endcode
 //! @time O(n + q)
 //! @space O(n)
-int lsb(int x) { return x & -x; }
 struct linear_lca {
-  int n;
-  vi d, in, asc, head;
+  vi tin, asc, head;
   linear_lca(const auto& g):
-    n(sz(g)), d(n), in(n), asc(n), head(n + 1) {
+    tin(sz(g)), asc(tin), head(tin) {
     vector<pii> order;
     // pass-self, not deducing this: gcc bug 118291
     auto dfs = [&](auto&& dfs, int u, int p) -> void {
-      order.emplace_back(u, p), in[u] = sz(order);
+      tin[u] = sz(order);
       for (int v : g[u])
         if (v != p) {
-          d[v] = 1 + d[u];
+          order.emplace_back(u, v);
           dfs(dfs, v, u);
-          head[in[v]] = u;
-          if (lsb(in[u]) < lsb(in[v])) in[u] = in[v];
+          asc[v] = bit_floor((tin[v] - 1) ^ size(order));
+          head[sz(order) & -asc[v]] = u;
         }
     };
     dfs(dfs, 0, 0);
-    for (auto [u, p] : order) asc[u] = asc[p] | lsb(in[u]);
+    for (auto [u, v] : order) asc[v] |= asc[u];
   }
   int lca(int u, int v) {
-    if (unsigned j = in[u] ^ in[v]) {
-      j = asc[u] & asc[v] & -bit_floor(j);
-      if (int k = bit_floor(asc[u] ^ j))
-        u = head[(in[u] & -k) | k];
-      if (int k = bit_floor(asc[v] ^ j))
-        v = head[(in[v] & -k) | k];
-    }
-    return d[u] < d[v] ? u : v;
+    auto j = asc[u] & asc[v] &
+             -bit_floor((tin[u] ^ tin[v]) | 1u);
+    if (int k = bit_floor(asc[u] ^ j))
+      u = head[(tin[u] & -k) | k];
+    if (int k = bit_floor(asc[v] ^ j))
+      v = head[(tin[v] & -k) | k];
+    return tin[u] < tin[v] ? u : v;
   }
-#include "extra_members/dist.hpp"
 };
