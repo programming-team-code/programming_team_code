@@ -19,9 +19,9 @@ int main() {
   while (q--) {
     int u, v, k;
     cin >> u >> v >> k;
-    int lca_d = lin_lca.d[lin_lca.lca(u, v)];
-    int u_lca = lin_lca.d[u] - lca_d;
-    int v_lca = lin_lca.d[v] - lca_d;
+    int lca_d = lin_kth_par.d[lin_lca.lca(u, v)];
+    int u_lca = lin_kth_par.d[u] - lca_d;
+    int v_lca = lin_kth_par.d[v] - lca_d;
     if (k <= u_lca)
       cout << lin_kth_par.kth_par(u, k) << '\n';
     else if (k <= u_lca + v_lca)
